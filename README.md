@@ -4,7 +4,7 @@
 
 This repository contains research scripts for locating vehicles in front and overhead views of suspected parking violations on campus roads. The detector predicts one bounding-box class, `illegal_parked_vehicle` (ID 0). A box locates a vehicle. It cannot establish whether parking was unlawful. The dataset lacks systematic legal-parking controls.
 
-**What is included** — training, held-out evaluation, figure generation and dataset packaging code. Images, labels, trained weights and run outputs are not bundled. No public dataset download or finalized license is provided here.
+**What is included** — training, held-out evaluation, figure generation and dataset packaging code. Images, labels, trained weights and run outputs are not bundled. No public dataset download is provided here.
 
 ## Run a baseline
 
@@ -45,3 +45,7 @@ The first run may download `yolo11n.pt`. For offline use, pass a local checkpoin
 Include the command, Python and Ultralytics versions, device, split and traceback. Use a synthetic example instead of identifiable street images.
 
 Run the CLI tests without training dependencies using `python -m unittest discover -s tests`.
+
+## License
+
+Original project code is licensed under [GNU AGPL v3.0 only](LICENSE) (SPDX: AGPL-3.0-only). This grant does not cover datasets, images, model weights or third-party materials. Dependencies retain their own licenses.
