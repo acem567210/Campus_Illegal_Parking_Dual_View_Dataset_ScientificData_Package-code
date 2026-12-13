@@ -1,22 +1,30 @@
 import argparse
 from pathlib import Path
 
-from ultralytics import YOLO
+ROOT = Path(__file__).resolve().parents[1]
 
-
-ROOT = Path("X:/parking_violation_yolo11_project")
-DATA = ROOT / "data.yaml"
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--weights", default=str(ROOT / "runs" / "yolo11n_illegal_parking_e15-2" / "weights" / "best.pt"))
+    parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--imgsz", type=int, default=416)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--name", default="test_eval")
+    parser.add_argument("--data", type=Path, default=ROOT / "data.yaml")
+    parser.add_argument("--project", type=Path, default=ROOT / "runs")
     args = parser.parse_args()
+    if not args.data.is_file():
+        parser.error(f"Dataset YAML not found: {args.data}. See README.md for setup.")
+    if not args.weights.is_file():
+        parser.error(f"Checkpoint not found: {args.weights}")
 
-    model = YOLO(args.weights)
-    metrics = model.val(data=str(DATA), split="test", imgsz=args.imgsz, device=args.device, project=str(ROOT / "runs"), name=args.name)
+    from ultralytics import YOLO
+
+    model = YOLO(str(args.weights.resolve()))
+    metrics = model.val(
+        data=str(args.data.resolve()), split="test", imgsz=args.imgsz,
+        device=args.device, project=str(args.project.resolve()), name=args.name,
+    )
     print(metrics)
 
 

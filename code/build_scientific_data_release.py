@@ -114,7 +114,13 @@ def save_without_exif(src, dst):
 
 def prepare_dirs():
     if OUT.exists():
-        shutil.rmtree(OUT)
+        raise FileExistsError(f"Move the existing release first: {OUT}")
+    for split in ("train", "val", "test"):
+        for kind in ("images", "labels"):
+            folder = SOURCE / kind / split
+            if not folder.is_dir():
+                raise FileNotFoundError(folder)
+    OUT.mkdir()
     for p in [
         OUT / "data" / "images",
         OUT / "data" / "labels_yolo",
@@ -136,7 +142,7 @@ def copy_scripts():
         "make_final_paper_assets.py",
         "build_scientific_data_release.py",
     ]:
-        src = PROJECT / name
+        src = Path(__file__).resolve().parent / name
         if src.exists():
             shutil.copy2(src, OUT / "code" / name)
     for fig in [
@@ -199,6 +205,10 @@ def build_release_data():
             else:
                 shutil.copy2(label_path, dst_label)
                 qc["label_count"] += 1
+            # Ultralytics resolves images/<split> to labels/<split>.
+            runtime_label = OUT / "data" / "labels" / split / label_path.name
+            runtime_label.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(dst_label, runtime_label)
             if not labels:
                 qc["empty_labels"].append(str(rel_label))
             for idx, row in enumerate(labels):
@@ -468,8 +478,7 @@ When reporting results, state that the task is suspicious illegal-parking vehicl
 """
     (OUT / "docs" / "usage_notes.md").write_text(usage, encoding="utf-8")
 
-    data_yaml = """path: .
-train: data/images/train
+    data_yaml = """train: data/images/train
 val: data/images/val
 test: data/images/test
 names:
