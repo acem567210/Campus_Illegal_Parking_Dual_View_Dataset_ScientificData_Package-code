@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pt
+*.cache
+/data/
+/data.yaml
+/runs/
+/parking_violation_yolo11_project/
+/车辆违停YOLO11_完整标注数据集/
+/Campus_Illegal_Parking_Dual_View_Dataset_ScientificData_Package/
